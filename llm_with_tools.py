@@ -15,6 +15,7 @@ MAX_ROUNDS = 20
 
 # we call the LLM, run every tool it asks for, and call it again until it has the answer
 def ask_llm_with_tools(messages):
+    llm_messages = messages.copy()
     round_number = 1
     while True:
         print(f"--- round {round_number} ---")
@@ -35,7 +36,7 @@ def ask_llm_with_tools(messages):
         response = client.chat.completions.create(
             model="openai/gpt-oss-20b",
             max_completion_tokens=2048,
-            messages=messages,
+            messages=llm_messages,
             tools=groq_tools,
             parallel_tool_calls=False,
         )
@@ -46,27 +47,11 @@ def ask_llm_with_tools(messages):
 
         # no tool requested means the LLM has the final answer
         if not tool_calls:
-            print("LLM:", assistant_message.content)
+            # print("LLM:", assistant_message.content)
             return assistant_message.content
 
-        # we save the tool request so Groq can match it with the tool result
-        message_tool_calls = []
-        for tool_call in tool_calls:
-            message_tool_call = {
-                "id": tool_call.id,
-                "type": tool_call.type,
-                "function": {
-                    "name": tool_call.function.name,
-                    "arguments": tool_call.function.arguments,
-                },
-            }
-            message_tool_calls.append(message_tool_call)
-
-        messages.append({
-            "role": "assistant",
-            "content": assistant_message.content,
-            "tool_calls": message_tool_calls,
-        })
+        # we keep Groq's complete assistant message so all model fields survive the next round
+        llm_messages.append(assistant_message.model_dump(exclude_none=True))
 
         # we run each tool request and add its result to the message history
         for tool_call in tool_calls:
@@ -83,9 +68,10 @@ def ask_llm_with_tools(messages):
                 print("Our code ran the tool:", result)
 
             # we add the tool result using the tool call id Groq gave us
-            messages.append({
+            llm_messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
+                "name": tool_name,
                 "content": json.dumps(result),  # dict to string
             })
 
