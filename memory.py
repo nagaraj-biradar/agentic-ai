@@ -9,10 +9,10 @@ load_dotenv()
 
 client = Groq(api_key= os.getenv("GROQ_API_KEY"))
 
-WINDOW = 4 # the number of messages to keep in the short term memory
+WINDOW = 40 # the number of messages to keep in the short term memory
 
 # rolling summary: once the conversation reaches 10 messages, we summarize the older ones
-SUMMARIZE_AT = 10 
+SUMMARIZE_AT = 100 
 
 # The system prompt for the summary: what to keep, what to drop, and how short it should be
 summary_prompt = """You summarize a conversation between a user and an assistant, so the assistant can continue it later.
