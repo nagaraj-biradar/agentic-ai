@@ -23,12 +23,18 @@ def ask_llm_with_tools(messages):
         # we send all the messages so far to the LLM
         groq_tools = []
         for tool in llm_tools:
+            parameters = tool["parameters"].copy()
+            parameters["additionalProperties"] = False
+            if not parameters.get("properties"):
+                parameters.pop("required", None)
+
             groq_tool = {
                 "type": "function",
                 "function": {
                     "name": tool["name"],
                     "description": tool["description"],
-                    "parameters": tool["parameters"],
+                    "parameters": parameters,
+                    "strict": True,
                 },
             }
             groq_tools.append(groq_tool)
