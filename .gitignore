@@ -13,3 +13,4 @@ build/
 .kilo/
 .postman
 .mypy_cache
+data
