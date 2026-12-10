@@ -71,7 +71,10 @@ def summarize(old_messages):
     # we turn the old messages into plain text, one line per message, like "user: What's the weather in Atlanta?"
     old_chat = ""
     for message in old_messages:
-        old_chat += f"{message['role']}: {message['content']}\n"
+        content = message.get("content")
+        if "role" not in message or content is None:
+            continue
+        old_chat += f"{message['role']}: {content}\n"
 
     # we send the old messages, and the LLM writes one short summary
     messages: list[ChatCompletionMessageParam] = [

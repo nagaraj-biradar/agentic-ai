@@ -15,7 +15,7 @@ MAX_ROUNDS = 20
 
 # we call the LLM, run every tool it asks for, and call it again until it has the answer
 def ask_llm_with_tools(messages):
-    llm_messages = messages.copy()
+    # llm_messages = messages.copy()
     round_number = 1
     while True:
         print(f"--- round {round_number} ---")
@@ -42,7 +42,7 @@ def ask_llm_with_tools(messages):
         response = client.chat.completions.create(
             model="openai/gpt-oss-20b",
             max_completion_tokens=2048,
-            messages=llm_messages,
+            messages=messages,
             tools=groq_tools,
             parallel_tool_calls=False,
         )
@@ -57,7 +57,7 @@ def ask_llm_with_tools(messages):
             return assistant_message.content
 
         # we keep Groq's complete assistant message so all model fields survive the next round
-        llm_messages.append(assistant_message.model_dump(exclude_none=True))
+        messages.append(assistant_message.model_dump(exclude_none=True))
 
         # we run each tool request and add its result to the message history
         for tool_call in tool_calls:
@@ -74,7 +74,7 @@ def ask_llm_with_tools(messages):
                 print("Our code ran the tool:", result)
 
             # we add the tool result using the tool call id Groq gave us
-            llm_messages.append({
+            messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
                 "name": tool_name,
