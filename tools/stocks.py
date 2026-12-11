@@ -1,5 +1,9 @@
+from langchain.tools import tool
 import requests
 
+@tool(name_or_callable= "get_stock_price", description="""Get the latest stock price for a Yahoo Finance symbol. For Tata Motors "
+        "in India, clarify whether the user means passenger vehicles (TMPV.NS) "
+        "or commercial vehicles (TMCV.NS).""")
 def get_stock_price(symbol: str):
     if symbol.upper() == "TATAMOTORS.NS":
         raise ValueError(
@@ -35,28 +39,3 @@ def get_stock_price(symbol: str):
         "currency": meta["currency"]
     }
 
-STOCK_TOOL ={
-    "type": "function",
-    "name": "get_stock_price",
-    "description": (
-        "Get the latest stock price for a Yahoo Finance symbol. For Tata Motors "
-        "in India, clarify whether the user means passenger vehicles (TMPV.NS) "
-        "or commercial vehicles (TMCV.NS)."
-    ),
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "symbol": {
-                "type": "string",
-                "description": "The stock symbol for example TSLA for Tesla",
-            },
-        },
-        "required": ["symbol"]
-    }
-}
-
-if __name__ == "__main__":
-    symbol = "TSLA"
-    print(f"Getting the stock price for {symbol}...")
-    stock_price = get_stock_price(symbol)
-    print(stock_price)
